@@ -2,8 +2,8 @@
   "app": {
     "bundleName": "io.longhorn3683.byau.hmos",
     "vendor": "Longhorn3683",
-    "versionCode": 25,
-    "versionName": "2.9.2",
+    "versionCode": 26,
+    "versionName": "2.9.3",
     "icon": "$media:app_icon",
     "label": "$string:app_name"
   }
