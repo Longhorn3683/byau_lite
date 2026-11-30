@@ -71,7 +71,7 @@ class _MyHomePageState extends State<MyHomePage> {
     super.initState();
   }
 
-  String version = '2.9.2';
+  String version = '2.9.3';
   String firstrunVer = '2.9.0';
 
   bool qaLockCode = false;
@@ -97,6 +97,9 @@ class _MyHomePageState extends State<MyHomePage> {
     }
     if (prefs.getBool('beta') == null) {
       prefs.setBool('beta', false);
+    }
+    if (prefs.getBool('week_patch') == null) {
+      prefs.setBool('week_patch', false);
     }
     if (prefs.getDouble('transparency_background') == null) {
       prefs.setDouble('transparency_background', 0.75);
@@ -980,6 +983,21 @@ class _MyHomePageState extends State<MyHomePage> {
             }
           }
 
+          String weekPatch() {
+            if (prefs.getBool('week_patch') == true) {
+              return r'''
+                  week(document.getElementsByClassName("ws"));
+                  function week(array){
+                    for(var i=0; i<array.length; i++) {
+                        array[i].innerHTML = array[i].innerHTML.replace(/<!--([\s\S]*?)-->/g, '$1').replace(/(<span\b[^>]*?)\s+style\s*=\s*(["'])[^"']*\2/gi, '$1');
+                    }
+                  };
+                ''';
+            } else {
+              return '';
+            }
+          }
+
           await courseWebViewController?.evaluateJavascript(
             source:
                 """
@@ -1007,6 +1025,7 @@ class _MyHomePageState extends State<MyHomePage> {
                               function custom(array){
                                   ${customCourse()}
                               };
+                              ${weekPatch()}
                           }, 0);
                       }
                   }, false);
@@ -1738,6 +1757,18 @@ class _MyHomePageState extends State<MyHomePage> {
                     title: const Text('删除分隔线'),
                     onChanged: (value) {
                       prefs.setBool('divider', value);
+                      setState2(() {
+                        refreshUI();
+                      });
+                    },
+                  ),
+                  SwitchListTile(
+                    value: prefs.getBool('week_patch')!,
+                    secondary: const Icon(Icons.memory),
+                    title: const Text('日期补丁'),
+                    subtitle: const Text('修复课表日期不显示的问题'),
+                    onChanged: (value) {
+                      prefs.setBool('week_patch', value);
                       setState2(() {
                         refreshUI();
                       });
